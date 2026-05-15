@@ -1,4 +1,8 @@
-import type { ConversationWithMeta, TicketStatus, TicketPriority } from '../../shared/api';
+import type {
+  ConversationWithMeta,
+  TicketStatus,
+  TicketPriority,
+} from '../../shared/api';
 import { AssigneeSelect } from './AssigneeSelect';
 
 interface TicketTableProps {
@@ -6,6 +10,7 @@ interface TicketTableProps {
   onAssign: (convId: string, modName: string | null) => void;
   onStatusChange: (convId: string, status: TicketStatus) => Promise<void>;
   onPriorityChange: (convId: string, priority: TicketPriority) => Promise<void>;
+  onSelect?: (convId: string) => void;
 }
 
 const formatTime = (ts: number) => {
@@ -24,6 +29,7 @@ export const TicketTable = ({
   onAssign,
   onStatusChange,
   onPriorityChange,
+  onSelect,
 }: TicketTableProps) => {
   if (conversations.length === 0) {
     return (
@@ -62,7 +68,8 @@ export const TicketTable = ({
           {conversations.map((conv) => (
             <tr
               key={conv.id}
-              className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors"
+              className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors cursor-pointer"
+              onClick={() => onSelect?.(conv.id)}
             >
               <td className="px-3 py-2.5">
                 <div className="flex items-center gap-2">
@@ -92,10 +99,7 @@ export const TicketTable = ({
                   className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
                   value={conv.meta.status}
                   onChange={(e) =>
-                    void onStatusChange(
-                      conv.id,
-                      e.target.value as TicketStatus
-                    )
+                    void onStatusChange(conv.id, e.target.value as TicketStatus)
                   }
                 >
                   <option value="open">Open</option>

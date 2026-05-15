@@ -2,12 +2,9 @@ import { useState, useCallback } from 'react';
 import { showToast } from '@devvit/web/client';
 import { useConversations } from '../hooks/useConversations';
 import { FilterBar } from './FilterBar';
-import type {
-  StatusFilter,
-  AssigneeFilter,
-  PriorityFilter,
-} from './FilterBar';
+import type { StatusFilter, AssigneeFilter, PriorityFilter } from './FilterBar';
 import { TicketTable } from './TicketTable';
+import { TicketDetail } from './TicketDetail';
 import type { TicketStatus, TicketPriority } from '../../shared/api';
 
 const updateStatus = async (convId: string, status: TicketStatus) => {
@@ -33,6 +30,7 @@ const updatePriority = async (convId: string, priority: TicketPriority) => {
 export const Dashboard = () => {
   const { conversations, loading, error, refresh } = useConversations();
 
+  const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
@@ -72,8 +70,7 @@ export const Dashboard = () => {
   );
 
   const filtered = conversations.filter((c) => {
-    if (statusFilter !== 'all' && c.meta.status !== statusFilter)
-      return false;
+    if (statusFilter !== 'all' && c.meta.status !== statusFilter) return false;
     if (assigneeFilter === 'assigned' && c.meta.assignedTo === null)
       return false;
     if (assigneeFilter === 'unassigned' && c.meta.assignedTo !== null)
@@ -87,6 +84,18 @@ export const Dashboard = () => {
       return false;
     return true;
   });
+
+  if (selectedConvId) {
+    return (
+      <TicketDetail
+        convId={selectedConvId}
+        onBack={() => {
+          setSelectedConvId(null);
+          void refresh();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -135,6 +144,7 @@ export const Dashboard = () => {
             onAssign={handleAssign}
             onStatusChange={handleStatusChange}
             onPriorityChange={handlePriorityChange}
+            onSelect={setSelectedConvId}
           />
         )}
       </main>

@@ -5,6 +5,8 @@ import {
   getConversation,
   replyToConversation,
   archiveConversation,
+  unarchiveConversation,
+  muteUser,
 } from '../core/modmail';
 import {
   getTicketMeta,
@@ -153,12 +155,18 @@ api.post('/conversations/:id/reply', async (c) => {
       isInternal?: boolean;
     }>();
 
+    // Unarchive first so archived/resolved conversations accept replies
+    await unarchiveConversation(id).catch(() => {});
+
     await replyToConversation(id, body, isInternal ?? false);
 
     const meta = await getTicketMeta(id);
     if (meta) {
       meta.lastReplyDate = Date.now();
       meta.updatedAt = Date.now();
+      if (meta.status === 'resolved') {
+        meta.status = 'open';
+      }
       await setTicketMeta(id, meta);
     }
 
@@ -167,6 +175,35 @@ api.post('/conversations/:id/reply', async (c) => {
     console.error('Failed to reply:', error);
     return c.json<ErrorResponse>(
       { status: 'error', message: 'Failed to send reply' },
+      500
+    );
+  }
+});
+
+api.post('/conversations/:id/archive', async (c) => {
+  try {
+    const id = c.req.param('id');
+    await archiveConversation(id);
+    await updateStatus(id, 'resolved');
+    return c.json({ status: 'success', convId: id });
+  } catch (error) {
+    console.error('Failed to archive:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Failed to archive conversation' },
+      500
+    );
+  }
+});
+
+api.post('/conversations/:id/mute', async (c) => {
+  try {
+    const id = c.req.param('id');
+    await muteUser(id);
+    return c.json({ status: 'success', convId: id });
+  } catch (error) {
+    console.error('Failed to mute:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Failed to mute conversation' },
       500
     );
   }
