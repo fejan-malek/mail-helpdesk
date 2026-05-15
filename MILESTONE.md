@@ -4,16 +4,16 @@
 
 **Goal**: Replace the counter scaffold with real ModMail data flowing through the app.
 
-- [ ] 1.1 Strip counter boilerplate from `src/server/routes/api.ts`, `src/server/core/post.ts`, `src/shared/api.ts`, `src/client/game.tsx`, `src/client/splash.tsx`
-- [ ] 1.2 Create `src/server/core/ticket.ts` — Redis helpers: `getTicketMeta`, `setTicketMeta`, `getTicketsByStatus`, `updateAssignment`, `updateStatus`
-- [ ] 1.3 Create `src/server/core/modmail.ts` — wrappers around `context.reddit.modMail.*` for fetching conversations, reading messages, replying
-- [ ] 1.4 Define shared types in `src/shared/api.ts`: `TicketMeta`, `ConversationWithMeta`, `UserContext`
-- [ ] 1.5 Wire up `/api/conversations` endpoint — fetches active conversations from Reddit, merges Redis metadata, returns enriched list
-- [ ] 1.6 Wire up `/api/conversations/:id/messages` endpoint — fetches full conversation with messages
-- [ ] 1.7 Wire up `/api/conversations/:id/assign` and `/api/conversations/:id/status` endpoints
-- [ ] 1.8 Wire up `/api/user-context/:username` endpoint — returns mod notes, recent posts, mod log entries
-- [ ] 1.9 Register new menu item "ModMail Helpdesk" in `devvit.json`, wire in `src/server/routes/menu.ts`
-- [ ] 1.10 Add ModMail trigger in `src/server/routes/triggers.ts` — auto-create Redis meta on new conversation
+- [x] 1.1 Strip counter boilerplate from `src/server/routes/api.ts`, `src/server/core/post.ts`, `src/shared/api.ts`, `src/client/game.tsx`, `src/client/splash.tsx`
+- [x] 1.2 Create `src/server/core/ticket.ts` — Redis helpers: `getTicketMeta`, `setTicketMeta`, `getTicketsByStatus`, `updateAssignment`, `updateStatus`
+- [x] 1.3 Create `src/server/core/modmail.ts` — wrappers around `context.reddit.modMail.*` for fetching conversations, reading messages, replying
+- [x] 1.4 Define shared types in `src/shared/api.ts`: `TicketMeta`, `ConversationWithMeta`, `UserContext`
+- [x] 1.5 Wire up `/api/conversations` endpoint — fetches active conversations from Reddit, merges Redis metadata, returns enriched list
+- [x] 1.6 Wire up `/api/conversations/:id/messages` endpoint — fetches full conversation with messages
+- [x] 1.7 Wire up `/api/conversations/:id/assign` and `/api/conversations/:id/status` endpoints
+- [x] 1.8 Wire up `/api/user-context/:username` endpoint — returns mod notes, recent posts, mod log entries
+- [x] 1.9 Register new menu item "ModMail Helpdesk" in `devvit.json`, wire in `src/server/routes/menu.ts`
+- [x] 1.10 Add ModMail trigger in `src/server/routes/triggers.ts` — auto-create Redis meta on new conversation
 
 **Checkpoint**: `npm run type-check && npm run lint` passes. `devvit playtest` shows the menu item and loads conversation data.
 
