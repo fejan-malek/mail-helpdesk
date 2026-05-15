@@ -11,11 +11,13 @@ import {
   setTicketMeta,
   updateAssignment,
   updateStatus,
+  updatePriority,
   ensureTicketMeta,
 } from '../core/ticket';
 import type {
   ConversationWithMeta,
   TicketStatus,
+  TicketPriority,
   ErrorResponse,
 } from '../../shared/api';
 
@@ -115,6 +117,29 @@ api.post('/conversations/:id/status', async (c) => {
     console.error('Failed to update status:', error);
     return c.json<ErrorResponse>(
       { status: 'error', message: 'Failed to update status' },
+      500
+    );
+  }
+});
+
+api.post('/conversations/:id/priority', async (c) => {
+  try {
+    const id = c.req.param('id');
+    const { priority } = await c.req.json<{ priority: TicketPriority }>();
+
+    const meta = await updatePriority(id, priority);
+    if (!meta) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'Conversation not found' },
+        404
+      );
+    }
+
+    return c.json({ convId: id, priority: meta.priority });
+  } catch (error) {
+    console.error('Failed to update priority:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Failed to update priority' },
       500
     );
   }

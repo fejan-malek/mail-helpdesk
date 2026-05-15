@@ -1,0 +1,143 @@
+import { useState, useCallback } from 'react';
+import { showToast } from '@devvit/web/client';
+import { useConversations } from '../hooks/useConversations';
+import { FilterBar } from './FilterBar';
+import type {
+  StatusFilter,
+  AssigneeFilter,
+  PriorityFilter,
+} from './FilterBar';
+import { TicketTable } from './TicketTable';
+import type { TicketStatus, TicketPriority } from '../../shared/api';
+
+const updateStatus = async (convId: string, status: TicketStatus) => {
+  const res = await fetch(`/api/conversations/${convId}/status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+const updatePriority = async (convId: string, priority: TicketPriority) => {
+  const res = await fetch(`/api/conversations/${convId}/priority`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ priority }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+export const Dashboard = () => {
+  const { conversations, loading, error, refresh } = useConversations();
+
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>('all');
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleAssign = useCallback(
+    (_convId: string, _modName: string | null) => {
+      void refresh();
+    },
+    [refresh]
+  );
+
+  const handleStatusChange = useCallback(
+    async (convId: string, status: TicketStatus) => {
+      try {
+        await updateStatus(convId, status);
+        showToast(`Status updated to ${status.replace('_', ' ')}`);
+        void refresh();
+      } catch {
+        showToast('Failed to update status');
+      }
+    },
+    [refresh]
+  );
+
+  const handlePriorityChange = useCallback(
+    async (convId: string, priority: TicketPriority) => {
+      try {
+        await updatePriority(convId, priority);
+        showToast(`Priority set to ${priority}`);
+        void refresh();
+      } catch {
+        showToast('Failed to update priority');
+      }
+    },
+    [refresh]
+  );
+
+  const filtered = conversations.filter((c) => {
+    if (statusFilter !== 'all' && c.meta.status !== statusFilter)
+      return false;
+    if (assigneeFilter === 'assigned' && c.meta.assignedTo === null)
+      return false;
+    if (assigneeFilter === 'unassigned' && c.meta.assignedTo !== null)
+      return false;
+    if (priorityFilter !== 'all' && c.meta.priority !== priorityFilter)
+      return false;
+    if (
+      searchQuery &&
+      !c.subject.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+      return false;
+    return true;
+  });
+
+  return (
+    <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-gray-900">
+      <header className="flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100">
+          ModMail Helpdesk
+        </h1>
+        <button
+          className="px-3 py-1 text-sm bg-[#d93900] text-white rounded hover:bg-[#c23300] disabled:opacity-50"
+          onClick={refresh}
+          disabled={loading}
+        >
+          {loading ? 'Refreshing...' : 'Refresh'}
+        </button>
+      </header>
+
+      <FilterBar
+        statusFilter={statusFilter}
+        assigneeFilter={assigneeFilter}
+        priorityFilter={priorityFilter}
+        searchQuery={searchQuery}
+        onStatusChange={setStatusFilter}
+        onAssigneeChange={setAssigneeFilter}
+        onPriorityChange={setPriorityFilter}
+        onSearchChange={setSearchQuery}
+      />
+
+      <main className="flex-1 overflow-auto">
+        {loading && conversations.length === 0 ? (
+          <div className="flex items-center justify-center h-32 text-gray-500 dark:text-gray-400 text-sm">
+            Loading conversations...
+          </div>
+        ) : error ? (
+          <div className="flex flex-col items-center gap-3 p-8">
+            <p className="text-red-500 text-sm">{error}</p>
+            <button
+              className="px-3 py-1 text-sm bg-[#d93900] text-white rounded"
+              onClick={refresh}
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <TicketTable
+            conversations={filtered}
+            onAssign={handleAssign}
+            onStatusChange={handleStatusChange}
+            onPriorityChange={handlePriorityChange}
+          />
+        )}
+      </main>
+    </div>
+  );
+};

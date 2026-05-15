@@ -1,5 +1,5 @@
 import { redis } from '@devvit/web/server';
-import type { TicketMeta, TicketStatus } from '../../shared/api';
+import type { TicketMeta, TicketStatus, TicketPriority } from '../../shared/api';
 
 const META_PREFIX = 'conversation:';
 const STATUS_INDEX_PREFIX = 'index:status:';
@@ -17,6 +17,19 @@ export const getTicketMeta = async (convId: string): Promise<TicketMeta | null> 
 
 export const setTicketMeta = async (convId: string, meta: TicketMeta): Promise<void> => {
   await redis.set(`${META_PREFIX}${convId}:meta`, JSON.stringify(meta));
+};
+
+export const updatePriority = async (
+  convId: string,
+  priority: TicketPriority
+): Promise<TicketMeta | null> => {
+  const meta = await getTicketMeta(convId);
+  if (!meta) return null;
+
+  meta.priority = priority;
+  meta.updatedAt = Date.now();
+  await setTicketMeta(convId, meta);
+  return meta;
 };
 
 export const updateAssignment = async (

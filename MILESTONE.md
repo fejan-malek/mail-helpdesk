@@ -23,14 +23,14 @@
 
 **Goal**: Build the main dashboard view showing a table/filterable list of tickets.
 
-- [ ] 2.1 Create `src/client/components/Dashboard.tsx` — top-level layout (header, filters, ticket list)
-- [ ] 2.2 Create `src/client/components/TicketTable.tsx` — table with columns: Subject, Participant, Last Activity, Assignee, Status, Priority
-- [ ] 2.3 Create `src/client/components/AssigneeSelect.tsx` — dropdown to change assignee, calls `/api/conversations/:id/assign`
-- [ ] 2.4 Create `src/client/components/StatusBadge.tsx` — colored badge for status (Open=blue, In Progress=yellow, Waiting on User=orange, Resolved=green)
-- [ ] 2.5 Create `src/client/components/FilterBar.tsx` — filters by status, assignee, priority
-- [ ] 2.6 Create `src/client/hooks/useConversations.ts` — fetches from `/api/conversations`, handles loading/error/refresh
-- [ ] 2.7 Update `game.tsx` to render `<Dashboard />` instead of the counter UI
-- [ ] 2.8 Add polling or manual refresh button to keep dashboard up-to-date
+- [x] 2.1 Create `src/client/components/Dashboard.tsx` — top-level layout (header, filters, ticket list)
+- [x] 2.2 Create `src/client/components/TicketTable.tsx` — table with columns: Subject, Participant, Last Activity, Assignee, Status, Priority
+- [x] 2.3 Create `src/client/components/AssigneeSelect.tsx` — dropdown to change assignee, calls `/api/conversations/:id/assign`
+- [x] 2.4 Create `src/client/components/StatusBadge.tsx` — colored badge for status (Open=blue, In Progress=yellow, Waiting on User=orange, Resolved=green)
+- [x] 2.5 Create `src/client/components/FilterBar.tsx` — filters by status, assignee, priority
+- [x] 2.6 Create `src/client/hooks/useConversations.ts` — fetches from `/api/conversations`, handles loading/error/refresh
+- [x] 2.7 Update `game.tsx` to render `<Dashboard />` instead of the counter UI
+- [x] 2.8 Add polling or manual refresh button to keep dashboard up-to-date
 
 **Checkpoint**: Dashboard shows real conversations from a test subreddit with assign/status working.
 
@@ -96,15 +96,9 @@
 
 **Checkpoint**: App is live and actively used by a mod team. All tests green.
 
-Core features for submission:
-
-A ModMenu entry that opens your dashboard inside Reddit’s mod tools.
-
-Dashboard that lists active ModMail conversations with assignee dropdown and status selector.
-
-A detail view that shows the full conversation and lets you reply as mod.
-
-A side panel with user’s recent mod notes (via Devvit’s modNotes API).
-
-Data persistence in Redis so assignments/status survive refreshes.
-
+- [ ] Core features for submission:
+- [ ] A ModMenu entry that opens your dashboard inside Reddit’s mod tools.
+- [ ] Dashboard that lists active ModMail conversations with assignee dropdown and status selector.
+- [ ] A detail view that shows the full conversation and lets you reply as mod.
+- [ ] A side panel with user’s recent mod notes (via Devvit’s modNotes API).
+- [ ] Data persistence in Redis so assignments/status survive refreshes.
