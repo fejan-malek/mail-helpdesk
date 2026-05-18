@@ -117,14 +117,14 @@ export const TicketTable = ({
                   {formatDuration(conv.sla.timeOpenMs)}
                 </span>
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                 <AssigneeSelect
                   convId={conv.id}
                   currentAssignee={conv.meta.assignedTo}
                   onAssign={onAssign}
                 />
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                 <select
                   className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
                   value={conv.meta.status}
@@ -138,7 +138,7 @@ export const TicketTable = ({
                   <option value="resolved">Resolved</option>
                 </select>
               </td>
-              <td className="px-3 py-2.5">
+              <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                 <select
                   className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
                   value={conv.meta.priority}
