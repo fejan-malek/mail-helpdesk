@@ -48,32 +48,47 @@ export const getConversations = async (
 export const getConversation = async (
   convId: string
 ): Promise<{ conversation: ConversationSummary; messages: Message[] }> => {
-  const result = await reddit.modMail.getConversation({
-    conversationId: convId,
-    markRead: true,
-  });
+  let result;
+  try {
+    result = await reddit.modMail.getConversation({
+      conversationId: convId,
+      markRead: false,
+    });
+  } catch (err) {
+    console.error('getConversation Reddit API error:', err);
+    throw err;
+  }
 
-  const conv = result.conversation;
+  const conv = result?.conversation;
 
   const conversation: ConversationSummary = {
     id: convId,
     subject: conv?.subject ?? '',
     participant: conv?.participant?.name ?? '',
-    state: conv?.state ?? '',
-    lastUpdated: new Date(conv?.lastUpdated ?? 0).getTime(),
+    state: String(conv?.state ?? ''),
+    lastUpdated: conv?.lastUpdated ? new Date(conv.lastUpdated).getTime() : 0,
     isHighlighted: conv?.isHighlighted ?? false,
     isAuto: conv?.isAuto ?? false,
     numMessages: conv?.numMessages ?? 0,
   };
 
-  const messages: Message[] = Object.entries(conv?.messages ?? {}).map(
+  const rawMessages = conv?.messages ?? {};
+  const messages: Message[] = Object.entries(rawMessages).map(
     ([msgId, msg]) => {
       const m = msg as MessageData;
+      const author =
+        typeof m.author === 'object' && m.author !== null
+          ? 'name' in m.author && typeof m.author.name === 'string'
+            ? m.author.name
+            : 'unknown'
+          : typeof m.author === 'string'
+            ? m.author
+            : 'unknown';
       return {
         id: msgId,
-        author: m.author?.name ?? 'unknown',
-        body: m.body ?? '',
-        date: new Date(m.date ?? 0).getTime(),
+        author,
+        body: typeof m.body === 'string' ? m.body : String(m.body ?? ''),
+        date: m.date ? new Date(m.date).getTime() : 0,
         isInternal: m.isInternal ?? false,
       };
     }
@@ -108,5 +123,8 @@ export const highlightConversation = async (convId: string): Promise<void> => {
 };
 
 export const muteUser = async (convId: string): Promise<void> => {
-  await reddit.modMail.muteConversation({ conversationId: convId, numHours: 72 });
+  await reddit.modMail.muteConversation({
+    conversationId: convId,
+    numHours: 72,
+  });
 };

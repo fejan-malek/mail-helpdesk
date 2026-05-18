@@ -24,6 +24,15 @@ const formatTime = (ts: number) => {
   return `${days}d`;
 };
 
+const formatDuration = (ms: number) => {
+  const mins = Math.floor(ms / 60000);
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ${mins % 60}m`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ${hours % 24}h`;
+};
+
 export const TicketTable = ({
   conversations,
   onAssign,
@@ -54,6 +63,9 @@ export const TicketTable = ({
               Activity
             </th>
             <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              Open Time
+            </th>
+            <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Assignee
             </th>
             <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -68,7 +80,11 @@ export const TicketTable = ({
           {conversations.map((conv) => (
             <tr
               key={conv.id}
-              className="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors cursor-pointer"
+              className={`bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors cursor-pointer ${
+                conv.meta.status !== 'resolved' && conv.sla.breached
+                  ? 'bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20'
+                  : ''
+              }`}
               onClick={() => onSelect?.(conv.id)}
             >
               <td className="px-3 py-2.5">
@@ -76,7 +92,10 @@ export const TicketTable = ({
                   {conv.isHighlighted && (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#d93900]" />
                   )}
-                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-48 block">
+                  {conv.meta.status !== 'resolved' && conv.sla.breached && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                  )}
+                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-40 block">
                     {conv.subject || '(No subject)'}
                   </span>
                 </div>
@@ -86,6 +105,17 @@ export const TicketTable = ({
               </td>
               <td className="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                 {formatTime(conv.lastUpdated)}
+              </td>
+              <td className="px-3 py-2.5 whitespace-nowrap">
+                <span
+                  className={`text-xs ${
+                    conv.meta.status !== 'resolved' && conv.sla.breached
+                      ? 'text-red-600 dark:text-red-400 font-semibold'
+                      : 'text-gray-500 dark:text-gray-400'
+                  }`}
+                >
+                  {formatDuration(conv.sla.timeOpenMs)}
+                </span>
               </td>
               <td className="px-3 py-2.5">
                 <AssigneeSelect

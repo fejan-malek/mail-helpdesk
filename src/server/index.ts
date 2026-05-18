@@ -13,6 +13,17 @@ internal.route('/menu', menu);
 internal.route('/form', forms);
 internal.route('/triggers', triggers);
 
+app.onError((err, c) => {
+  console.error('Global error handler:', err);
+  return c.json(
+    {
+      status: 'error',
+      message: err instanceof Error ? err.message : 'Internal error',
+    },
+    500
+  );
+});
+
 app.route('/api', api);
 app.route('/internal', internal);
 

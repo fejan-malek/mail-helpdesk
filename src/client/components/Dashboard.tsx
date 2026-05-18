@@ -3,8 +3,10 @@ import { showToast } from '@devvit/web/client';
 import { useConversations } from '../hooks/useConversations';
 import { FilterBar } from './FilterBar';
 import type { StatusFilter, AssigneeFilter, PriorityFilter } from './FilterBar';
+import { StatsBar } from './StatsBar';
 import { TicketTable } from './TicketTable';
 import { TicketDetail } from './TicketDetail';
+import { ErrorBoundary } from './ErrorBoundary';
 import type { TicketStatus, TicketPriority } from '../../shared/api';
 
 const updateStatus = async (convId: string, status: TicketStatus) => {
@@ -87,13 +89,15 @@ export const Dashboard = () => {
 
   if (selectedConvId) {
     return (
-      <TicketDetail
-        convId={selectedConvId}
-        onBack={() => {
-          setSelectedConvId(null);
-          void refresh();
-        }}
-      />
+      <ErrorBoundary>
+        <TicketDetail
+          convId={selectedConvId}
+          onBack={() => {
+            setSelectedConvId(null);
+            void refresh();
+          }}
+        />
+      </ErrorBoundary>
     );
   }
 
@@ -111,6 +115,8 @@ export const Dashboard = () => {
           {loading ? 'Refreshing...' : 'Refresh'}
         </button>
       </header>
+
+      <StatsBar />
 
       <FilterBar
         statusFilter={statusFilter}

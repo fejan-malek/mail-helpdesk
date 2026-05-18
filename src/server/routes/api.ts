@@ -10,14 +10,15 @@ import {
 } from '../core/modmail';
 import {
   getTicketMeta,
-  setTicketMeta,
   updateAssignment,
   updateStatus,
   updatePriority,
   ensureTicketMeta,
+  computeSlaInfo,
+  computeTicketStats,
+  updateLastReplyDate,
 } from '../core/ticket';
 import type {
-  ConversationWithMeta,
   TicketStatus,
   TicketPriority,
   ErrorResponse,
@@ -35,10 +36,11 @@ api.get('/conversations', async (c) => {
       sort,
     });
 
-    const enriched: ConversationWithMeta[] = await Promise.all(
+    const enriched = await Promise.all(
       conversations.map(async (conv) => {
         const meta = await ensureTicketMeta(conv.id);
-        return { ...conv, meta };
+        const sla = computeSlaInfo(meta);
+        return { ...conv, meta, sla };
       })
     );
 
@@ -60,10 +62,13 @@ api.get('/conversations/:id/messages', async (c) => {
       ensureTicketMeta(id),
     ]);
 
+    const sla = computeSlaInfo(meta);
+
     return c.json({
       conversation: result.conversation,
       messages: result.messages,
       meta,
+      sla,
     });
   } catch (error) {
     console.error('Failed to fetch conversation:', error);
@@ -162,12 +167,10 @@ api.post('/conversations/:id/reply', async (c) => {
 
     const meta = await getTicketMeta(id);
     if (meta) {
-      meta.lastReplyDate = Date.now();
-      meta.updatedAt = Date.now();
       if (meta.status === 'resolved') {
-        meta.status = 'open';
+        await updateStatus(id, 'open');
       }
-      await setTicketMeta(id, meta);
+      await updateLastReplyDate(id);
     }
 
     return c.json({ status: 'success' });
@@ -204,6 +207,19 @@ api.post('/conversations/:id/mute', async (c) => {
     console.error('Failed to mute:', error);
     return c.json<ErrorResponse>(
       { status: 'error', message: 'Failed to mute conversation' },
+      500
+    );
+  }
+});
+
+api.get('/stats', async (c) => {
+  try {
+    const stats = await computeTicketStats();
+    return c.json({ stats });
+  } catch (error) {
+    console.error('Failed to compute stats:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Failed to compute stats' },
       500
     );
   }

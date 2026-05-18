@@ -4,6 +4,7 @@ import { ReplyBox } from './ReplyBox';
 import { UserContextPanel } from './UserContextPanel';
 import { TicketActions } from './TicketActions';
 import { StatusBadge } from './StatusBadge';
+import { ErrorBoundary } from './ErrorBoundary';
 import type {
   ConversationSummary,
   Message,
@@ -14,6 +15,20 @@ interface TicketDetailProps {
   convId: string;
   onBack: () => void;
 }
+
+const debugLog = (label: string, data: unknown) => {
+  try {
+    console.log(`[TicketDetail] ${label}:`, JSON.stringify(data).slice(0, 200));
+  } catch {
+    console.log(`[TicketDetail] ${label}: (non-serializable)`);
+  }
+};
+
+const safeArray = (v: unknown): unknown[] => {
+  if (Array.isArray(v)) return v;
+  debugLog('Expected array but got', typeof v);
+  return [];
+};
 
 export const TicketDetail = ({ convId, onBack }: TicketDetailProps) => {
   const [conversation, setConversation] = useState<ConversationSummary | null>(
@@ -37,8 +52,16 @@ export const TicketDetail = ({ convId, onBack }: TicketDetailProps) => {
       })
       .then((data) => {
         if (!cancelledRef.current) {
+          debugLog('fetchDetail response keys', Object.keys(data));
+          debugLog('messages type', typeof data.messages);
+          if (data.messages !== undefined && !Array.isArray(data.messages)) {
+            console.error(
+              '[TicketDetail] messages is NOT an array!',
+              data.messages
+            );
+          }
           setConversation(data.conversation);
-          setMessages(data.messages ?? []);
+          setMessages(safeArray(data.messages) as Message[]);
           setMeta(data.meta);
           setLoading(false);
         }
@@ -111,22 +134,30 @@ export const TicketDetail = ({ convId, onBack }: TicketDetailProps) => {
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         <div className="flex-1 flex flex-col overflow-hidden min-w-0">
           <div className="flex-1 overflow-y-auto">
-            <MessageList messages={messages} />
+            <ErrorBoundary>
+              <MessageList messages={messages} />
+            </ErrorBoundary>
           </div>
-          <ReplyBox convId={convId} onSent={handleUpdate} />
+          <ErrorBoundary>
+            <ReplyBox convId={convId} onSent={handleUpdate} />
+          </ErrorBoundary>
         </div>
 
         <aside className="w-full lg:w-64 flex-shrink-0 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-y-auto">
           <div className="flex flex-col gap-4 p-3">
             {meta && (
-              <TicketActions
-                convId={convId}
-                meta={meta}
-                onUpdate={handleUpdate}
-              />
+              <ErrorBoundary>
+                <TicketActions
+                  convId={convId}
+                  meta={meta}
+                  onUpdate={handleUpdate}
+                />
+              </ErrorBoundary>
             )}
             {conversation?.participant && (
-              <UserContextPanel username={conversation.participant} />
+              <ErrorBoundary>
+                <UserContextPanel username={conversation.participant} />
+              </ErrorBoundary>
             )}
           </div>
         </aside>

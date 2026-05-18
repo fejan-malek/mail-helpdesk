@@ -24,6 +24,7 @@ export interface ConversationSummary {
 
 export interface ConversationWithMeta extends ConversationSummary {
   meta: TicketMeta;
+  sla: SlaInfo;
 }
 
 export interface Message {
@@ -66,3 +67,19 @@ export type ErrorResponse = {
   status: 'error';
   message: string;
 };
+
+export interface SlaInfo {
+  timeOpenMs: number;
+  breached: boolean;
+  thresholdMs: number;
+}
+
+export interface TicketStats {
+  total: number;
+  byStatus: Record<TicketStatus, number>;
+  byPriority: Record<TicketPriority, number>;
+  resolvedToday: number;
+  resolvedThisWeek: number;
+  busiestMods: { modName: string; ticketCount: number }[];
+  avgResolutionTimeMs: number;
+}
