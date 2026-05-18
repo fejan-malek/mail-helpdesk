@@ -1,1 +1,42 @@
 @import 'tailwindcss';
+
+/* Reddit Modmail HTML Styling */
+.md {
+  @apply text-sm leading-relaxed;
+}
+
+.md p {
+  @apply mb-2;
+}
+
+.md p:last-child {
+  @apply mb-0;
+}
+
+.md a {
+  @apply text-blue-600 dark:text-blue-400 hover:underline;
+}
+
+.md ul, .md ol {
+  @apply ml-4 mb-2 list-disc;
+}
+
+.md li {
+  @apply mb-1;
+}
+
+.md blockquote {
+  @apply border-l-2 border-gray-300 dark:border-gray-600 pl-3 italic my-2;
+}
+
+.md code {
+  @apply bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs;
+}
+
+.md pre {
+  @apply bg-gray-100 dark:bg-gray-800 p-2 rounded my-2 overflow-x-auto;
+}
+
+.md pre code {
+  @apply bg-transparent p-0;
+}
