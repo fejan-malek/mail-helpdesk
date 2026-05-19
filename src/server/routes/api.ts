@@ -212,6 +212,15 @@ api.post('/conversations/:id/mute', async (c) => {
   }
 });
 
+api.get('/me', async (c) => {
+  try {
+    return c.json({ username: context.username || null });
+  } catch (error) {
+    console.error('Failed to get current user:', error);
+    return c.json({ username: null });
+  }
+});
+
 api.get('/stats', async (c) => {
   try {
     const stats = await computeTicketStats();

@@ -38,6 +38,7 @@ export const TicketDetail = ({ convId, onBack }: TicketDetailProps) => {
   const [meta, setMeta] = useState<TicketMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [currentModName, setCurrentModName] = useState<string | null>(null);
   const cancelledRef = useRef(false);
 
   const fetchDetail = useCallback(() => {
@@ -80,6 +81,13 @@ export const TicketDetail = ({ convId, onBack }: TicketDetailProps) => {
   }, [convId]);
 
   useEffect(() => {
+    fetch('/api/me')
+      .then((res) => res.json())
+      .then((data) => setCurrentModName(data.username))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     const cleanup = fetchDetail();
     return cleanup;
@@ -88,6 +96,74 @@ export const TicketDetail = ({ convId, onBack }: TicketDetailProps) => {
   const handleUpdate = useCallback(() => {
     void fetchDetail();
   }, [fetchDetail]);
+
+  const handleStatusUpdate = useCallback(
+    async (status: string) => {
+      try {
+        const res = await fetch(`/api/conversations/${convId}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(`Status updated to ${status.replace('_', ' ')}`);
+        handleUpdate();
+      } catch {
+        showToast('Failed to update status');
+      }
+    },
+    [convId, handleUpdate]
+  );
+
+  const handleAssignSelf = useCallback(async () => {
+    if (!currentModName) return;
+    try {
+      const res = await fetch(`/api/conversations/${convId}/assign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modName: currentModName }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showToast(`Assigned to self (${currentModName})`);
+      handleUpdate();
+    } catch {
+      showToast('Failed to assign');
+    }
+  }, [convId, currentModName, handleUpdate]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      ) {
+        if (e.key === 'Escape') {
+          (e.target as HTMLElement).blur();
+        }
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        document.querySelector('textarea')?.focus();
+      } else if (e.key === '1') {
+        void handleStatusUpdate('open');
+      } else if (e.key === '2') {
+        void handleStatusUpdate('in_progress');
+      } else if (e.key === '3') {
+        void handleStatusUpdate('waiting_user');
+      } else if (e.key === '4') {
+        void handleStatusUpdate('resolved');
+      } else if (e.key.toLowerCase() === 'a') {
+        void handleAssignSelf();
+      } else if (e.key === 'Escape') {
+        onBack();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onBack, handleStatusUpdate, handleAssignSelf]);
 
   if (loading && !conversation) {
     return (

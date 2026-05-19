@@ -40,13 +40,13 @@
 
 **Goal**: Click into a conversation to see the message thread, reply, and use the user context panel.
 
-- [ ] 3.1 Create `src/client/components/TicketDetail.tsx` — full view of conversation messages
-- [ ] 3.2 Create `src/client/components/MessageList.tsx` — renders message thread (user messages vs mod notes styled differently)
-- [ ] 3.3 Create `src/client/components/ReplyBox.tsx` — text input + send button, calls `/api/conversations/:id/reply`
-- [ ] 3.4 Create `src/client/components/UserContextPanel.tsx` — sidebar showing mod notes, recent posts, mod log for the participant
-- [ ] 3.5 Create `src/client/components/TicketActions.tsx` — change status, assign, archive, mute buttons
-- [ ] 3.6 Wire up reply endpoint in `src/server/routes/api.ts` — posts message via `modMail.reply()`
-- [ ] 3.7 Wire up archive/mute endpoints — syncs Reddit state + updates Redis meta
+- [x] 3.1 Create `src/client/components/TicketDetail.tsx` — full view of conversation messages
+- [x] 3.2 Create `src/client/components/MessageList.tsx` — renders message thread (user messages vs mod notes styled differently)
+- [x] 3.3 Create `src/client/components/ReplyBox.tsx` — text input + send button, calls `/api/conversations/:id/reply`
+- [x] 3.4 Create `src/client/components/UserContextPanel.tsx` — sidebar showing mod notes, recent posts, mod log for the participant
+- [x] 3.5 Create `src/client/components/TicketActions.tsx` — change status, assign, archive, mute buttons
+- [x] 3.6 Wire up reply endpoint in `src/server/routes/api.ts` — posts message via `modMail.reply()`
+- [x] 3.7 Wire up archive/mute endpoints — syncs Reddit state + updates Redis meta
 
 **Checkpoint**: Full ticket workflow — open dashboard, click a ticket, read messages, view user history, reply, change status.
 
@@ -56,11 +56,11 @@
 
 **Goal**: Real-time updates and automatic metadata management.
 
-- [ ] 4.1 Implement `onModMail` trigger (`src/server/routes/triggers.ts`) — on new conversation, create default meta (status: open, priority: normal)
-- [ ] 4.2 On new user message in an existing conversation, auto-reopen if status was "resolved" (set to "open")
-- [ ] 4.3 On archive from Reddit native UI, sync status to "resolved" in Redis
-- [ ] 4.4 Add SLA tracking — compute "time open" from `createdAt`, highlight tickets exceeding threshold
-- [ ] 4.5 Add weekly/daily stats endpoint — resolved count, avg response time, busiest mods
+- [x] 4.1 Implement `onModMail` trigger (`src/server/routes/triggers.ts`) — on new conversation, create default meta (status: open, priority: normal)
+- [x] 4.2 On new user message in an existing conversation, auto-reopen if status was "resolved" (set to "open")
+- [x] 4.3 On archive from Reddit native UI, sync status to "resolved" in Redis
+- [x] 4.4 Add SLA tracking — compute "time open" from `createdAt`, highlight tickets exceeding threshold
+- [x] 4.5 Add weekly/daily stats endpoint — resolved count, avg response time, busiest mods
 
 **Checkpoint**: Tickets auto-create on incoming ModMail. Status syncs bidirectionally.
 
@@ -70,12 +70,12 @@
 
 **Goal**: Productivity features that make the helpdesk faster than native ModMail.
 
-- [ ] 5.1 Create `src/client/components/CannedReplies.tsx` — dropdown of pre-written responses, inserts into reply box
-- [ ] 5.2 Create `src/client/components/QuickFilters.tsx` — one-click filters: "My Tickets", "Unassigned", "Urgent"
-- [ ] 5.3 Add search-by-subject or search-by-user input in FilterBar
-- [ ] 5.4 Add keyboard shortcuts (e.g., `A`=assign to self, `R`=reply, `1-4`=set status)
-- [ ] 5.5 Design pass — consistent spacing, responsive layout, dark mode support
-- [ ] 5.6 Create `src/client/components/EmptyState.tsx` — shown when no tickets match filters
+- [x] 5.1 Create `src/client/components/CannedReplies.tsx` — dropdown of pre-written responses, inserts into reply box
+- [x] 5.2 Create `src/client/components/QuickFilters.tsx` — one-click filters: "My Tickets", "Unassigned", "Urgent"
+- [x] 5.3 Add search-by-subject or search-by-user input in FilterBar
+- [x] 5.4 Add keyboard shortcuts (e.g., `A`=assign to self, `R`=reply, `1-4`=set status)
+- [x] 5.5 Design pass — consistent spacing, responsive layout, dark mode support
+- [x] 5.6 Create `src/client/components/EmptyState.tsx` — shown when no tickets match filters
 
 **Checkpoint**: Feature-complete helpdesk that a mod team would prefer over native ModMail.
 

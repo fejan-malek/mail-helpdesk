@@ -37,6 +37,21 @@ export const Dashboard = () => {
   const [assigneeFilter, setAssigneeFilter] = useState<AssigneeFilter>('all');
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [currentModName, setCurrentModName] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/me')
+      .then((res) => res.json())
+      .then((data) => setCurrentModName(data.username))
+      .catch(() => {});
+  }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setStatusFilter('all');
+    setAssigneeFilter('all');
+    setPriorityFilter('all');
+    setSearchQuery('');
+  }, []);
 
   const handleAssign = useCallback(
     (_convId: string, _modName: string | null) => {
@@ -118,6 +133,11 @@ export const Dashboard = () => {
 
       <StatsBar />
 
+      <QuickFilters
+        currentModName={currentModName}
+        onApply={handleApplyQuickFilters}
+      />
+
       <FilterBar
         statusFilter={statusFilter}
         assigneeFilter={assigneeFilter}
@@ -144,12 +164,38 @@ export const Dashboard = () => {
               Retry
             </button>
           </div>
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            title="No tickets found"
+            description={
+              conversations.length === 0
+                ? "There are no ModMail conversations in this subreddit yet."
+                : "No tickets match your current filters and search query."
+            }
+            onClearFilters={conversations.length > 0 ? handleClearFilters : undefined}
+          />
         ) : (
           <TicketTable
             conversations={filtered}
             onAssign={handleAssign}
             onStatusChange={handleStatusChange}
             onPriorityChange={handlePriorityChange}
+            onSelect={setSelectedConvId}
+          />
+        )}
+      </main>
+    </div>
+  );
+};
+Change={handlePriorityChange}
+            onSelect={setSelectedConvId}
+          />
+        )}
+      </main>
+    </div>
+  );
+};
+        onPriorityChange={handlePriorityChange}
             onSelect={setSelectedConvId}
           />
         )}

@@ -55,12 +55,21 @@ export const ReplyBox = ({ convId, onSent }: ReplyBoxProps) => {
           />
           Add as mod note (internal)
         </label>
-        <button
-          className="px-3 py-1 text-sm bg-[#d93900] text-white rounded hover:bg-[#c23300] disabled:opacity-50"
-          onClick={handleSend}
-          disabled={!body.trim() || sending}
-        >
-          {sending ? 'Sending...' : 'Send'}
+        <div className="flex items-center gap-2">
+          <CannedReplies onSelect={handleSelectCanned} />
+          <button
+            className="px-3 py-1 text-sm bg-[#d93900] text-white rounded hover:bg-[#c23300] disabled:opacity-50"
+            onClick={handleSend}
+            disabled={!body.trim() || sending}
+          >
+            {sending ? 'Sending...' : 'Send'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+'Send'}
         </button>
       </div>
     </div>
