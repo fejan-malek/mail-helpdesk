@@ -20,8 +20,8 @@
   "menu": {
     "items": [
       {
-        "label": "ModMail Helpdesk",
-        "description": "Open the ModMail helpdesk dashboard",
+        "label": "Open ModMail Helpdesk",
+        "description": "Create a ModMail helpdesk instance for the team",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/post-create"

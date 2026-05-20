@@ -85,13 +85,13 @@
 
 **Goal**: Ship to a production subreddit.
 
-- [ ] 6.1 Write server-side tests for core helpers (`ticket.ts`, `modmail.ts`)
-- [ ] 6.2 Write integration tests for API endpoints
-- [ ] 6.3 Write frontend tests for key components (Dashboard, TicketTable, FilterBar)
+- [x] 6.1 Write server-side tests for core helpers (`ticket.ts`, `modmail.ts`)
+- [x] 6.2 Write integration tests for API endpoints
+- [x] 6.3 Write frontend tests for key components (Dashboard, TicketTable, FilterBar)
 - [ ] 6.4 Run `npm run deploy` and install on a private test subreddit
 - [ ] 6.5 Dogfood with a small mod team for 1 week, collect feedback
 - [ ] 6.6 Address bugs and UX friction from dogfooding
-- [ ] 6.7 Update `devvit.json` with final menu labels, scopes, and permissions
+- [x] 6.7 Update `devvit.json` with final menu labels, scopes, and permissions
 - [ ] 6.8 `devvit publish` for public or targeted subreddit deployment
 
 **Checkpoint**: App is live and actively used by a mod team. All tests green.

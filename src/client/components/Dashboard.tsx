@@ -1,12 +1,14 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { showToast } from '@devvit/web/client';
 import { useConversations } from '../hooks/useConversations';
 import { FilterBar } from './FilterBar';
 import type { StatusFilter, AssigneeFilter, PriorityFilter } from './FilterBar';
+import { QuickFilters } from './QuickFilters';
 import { StatsBar } from './StatsBar';
 import { TicketTable } from './TicketTable';
 import { TicketDetail } from './TicketDetail';
 import { ErrorBoundary } from './ErrorBoundary';
+import { EmptyState } from './EmptyState';
 import type { TicketStatus, TicketPriority } from '../../shared/api';
 
 const updateStatus = async (convId: string, status: TicketStatus) => {
@@ -86,19 +88,32 @@ export const Dashboard = () => {
     [refresh]
   );
 
+  const handleApplyQuickFilters = useCallback(
+    (filters: { status?: string; assignee?: string; priority?: string }) => {
+      if (filters.status) setStatusFilter(filters.status as StatusFilter);
+      if (filters.assignee) setAssigneeFilter(filters.assignee as AssigneeFilter);
+      if (filters.priority) setPriorityFilter(filters.priority as PriorityFilter);
+    },
+    []
+  );
+
   const filtered = conversations.filter((c) => {
     if (statusFilter !== 'all' && c.meta.status !== statusFilter) return false;
-    if (assigneeFilter === 'assigned' && c.meta.assignedTo === null)
+    if (assigneeFilter === 'me') {
+      if (c.meta.assignedTo !== currentModName) return false;
+    } else if (assigneeFilter === 'assigned' && c.meta.assignedTo === null) {
       return false;
-    if (assigneeFilter === 'unassigned' && c.meta.assignedTo !== null)
+    } else if (assigneeFilter === 'unassigned' && c.meta.assignedTo !== null) {
       return false;
+    }
     if (priorityFilter !== 'all' && c.meta.priority !== priorityFilter)
       return false;
-    if (
-      searchQuery &&
-      !c.subject.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-      return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const inSubject = c.subject.toLowerCase().includes(q);
+      const inUser = c.participant.toLowerCase().includes(q);
+      if (!inSubject && !inUser) return false;
+    }
     return true;
   });
 
@@ -180,22 +195,6 @@ export const Dashboard = () => {
             onAssign={handleAssign}
             onStatusChange={handleStatusChange}
             onPriorityChange={handlePriorityChange}
-            onSelect={setSelectedConvId}
-          />
-        )}
-      </main>
-    </div>
-  );
-};
-Change={handlePriorityChange}
-            onSelect={setSelectedConvId}
-          />
-        )}
-      </main>
-    </div>
-  );
-};
-        onPriorityChange={handlePriorityChange}
             onSelect={setSelectedConvId}
           />
         )}

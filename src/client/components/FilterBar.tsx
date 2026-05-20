@@ -25,6 +25,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 
 const ASSIGNEE_OPTIONS: { value: AssigneeFilter; label: string }[] = [
   { value: 'all', label: 'All' },
+  { value: 'me', label: 'Me' },
   { value: 'assigned', label: 'Assigned' },
   { value: 'unassigned', label: 'Unassigned' },
 ];
@@ -119,10 +120,6 @@ export const FilterBar = ({
           ))}
         </div>
       </div>
-    </div>
-  );
-};
-/div>
     </div>
   );
 };

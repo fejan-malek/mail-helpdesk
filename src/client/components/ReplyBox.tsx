@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { showToast } from '@devvit/web/client';
+import { CannedReplies } from './CannedReplies';
 
 interface ReplyBoxProps {
   convId: string;
@@ -10,6 +11,10 @@ export const ReplyBox = ({ convId, onSent }: ReplyBoxProps) => {
   const [body, setBody] = useState('');
   const [isInternal, setIsInternal] = useState(false);
   const [sending, setSending] = useState(false);
+
+  const handleSelectCanned = useCallback((text: string) => {
+    setBody((prev) => (prev ? `${prev}\n\n${text}` : text));
+  }, []);
 
   const handleSend = async () => {
     const trimmed = body.trim();
@@ -65,12 +70,6 @@ export const ReplyBox = ({ convId, onSent }: ReplyBoxProps) => {
             {sending ? 'Sending...' : 'Send'}
           </button>
         </div>
-      </div>
-    </div>
-  );
-};
-'Send'}
-        </button>
       </div>
     </div>
   );

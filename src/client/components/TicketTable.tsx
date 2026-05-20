@@ -77,85 +77,93 @@ export const TicketTable = ({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-          {conversations.map((conv) => (
-            <tr
-              key={conv.id}
-              className={`bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors cursor-pointer ${
-                conv.meta.status !== 'resolved' && conv.sla.breached
-                  ? 'bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20'
-                  : ''
-              }`}
-              onClick={() => onSelect?.(conv.id)}
-            >
-              <td className="px-3 py-2.5">
-                <div className="flex items-center gap-2">
-                  {conv.isHighlighted && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#d93900]" />
-                  )}
-                  {conv.meta.status !== 'resolved' && conv.sla.breached && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                  )}
-                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-40 block">
-                    {conv.subject || '(No subject)'}
+          {conversations.map((conv) => {
+            const handleSelect = () => onSelect?.(conv.id);
+            return (
+              <tr
+                key={conv.id}
+                className={`bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors ${
+                  conv.meta.status !== 'resolved' && conv.sla.breached
+                    ? 'bg-red-50 dark:bg-red-900/10 hover:bg-red-100 dark:hover:bg-red-900/20'
+                    : ''
+                }`}
+              >
+                <td className="px-3 py-2.5 cursor-pointer" onClick={handleSelect}>
+                  <div className="flex items-center gap-2">
+                    {conv.isHighlighted && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#d93900]" />
+                    )}
+                    {conv.meta.status !== 'resolved' && conv.sla.breached && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                    )}
+                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-40 block">
+                      {conv.subject || '(No subject)'}
+                    </span>
+                  </div>
+                </td>
+                <td 
+                  className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400 cursor-pointer" 
+                  onClick={handleSelect}
+                >
+                  {conv.participant}
+                </td>
+                <td 
+                  className="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap cursor-pointer"
+                  onClick={handleSelect}
+                >
+                  {formatTime(conv.lastUpdated)}
+                </td>
+                <td className="px-3 py-2.5 whitespace-nowrap cursor-pointer" onClick={handleSelect}>
+                  <span
+                    className={`text-xs ${
+                      conv.meta.status !== 'resolved' && conv.sla.breached
+                        ? 'text-red-600 dark:text-red-400 font-semibold'
+                        : 'text-gray-500 dark:text-gray-400'
+                    }`}
+                  >
+                    {formatDuration(conv.sla.timeOpenMs)}
                   </span>
-                </div>
-              </td>
-              <td className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400">
-                {conv.participant}
-              </td>
-              <td className="px-3 py-2.5 text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
-                {formatTime(conv.lastUpdated)}
-              </td>
-              <td className="px-3 py-2.5 whitespace-nowrap">
-                <span
-                  className={`text-xs ${
-                    conv.meta.status !== 'resolved' && conv.sla.breached
-                      ? 'text-red-600 dark:text-red-400 font-semibold'
-                      : 'text-gray-500 dark:text-gray-400'
-                  }`}
-                >
-                  {formatDuration(conv.sla.timeOpenMs)}
-                </span>
-              </td>
-              <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                <AssigneeSelect
-                  convId={conv.id}
-                  currentAssignee={conv.meta.assignedTo}
-                  onAssign={onAssign}
-                />
-              </td>
-              <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                <select
-                  className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
-                  value={conv.meta.status}
-                  onChange={(e) =>
-                    void onStatusChange(conv.id, e.target.value as TicketStatus)
-                  }
-                >
-                  <option value="open">Open</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="waiting_user">Waiting</option>
-                  <option value="resolved">Resolved</option>
-                </select>
-              </td>
-              <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                <select
-                  className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
-                  value={conv.meta.priority}
-                  onChange={(e) =>
-                    void onPriorityChange(
-                      conv.id,
-                      e.target.value as TicketPriority
-                    )
-                  }
-                >
-                  <option value="low">Low</option>
-                  <option value="normal">Normal</option>
-                  <option value="urgent">Urgent</option>
-                </select>
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td className="px-3 py-2.5">
+                  <AssigneeSelect
+                    convId={conv.id}
+                    currentAssignee={conv.meta.assignedTo}
+                    onAssign={onAssign}
+                  />
+                </td>
+                <td className="px-3 py-2.5">
+                  <select
+                    className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
+                    value={conv.meta.status}
+                    onChange={(e) =>
+                      void onStatusChange(conv.id, e.target.value as TicketStatus)
+                    }
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="waiting_user">Waiting</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </td>
+                <td className="px-3 py-2.5">
+                  <select
+                    className="text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-1 py-0.5"
+                    value={conv.meta.priority}
+                    onChange={(e) =>
+                      void onPriorityChange(
+                        conv.id,
+                        e.target.value as TicketPriority
+                      )
+                    }
+                  >
+                    <option value="low">Low</option>
+                    <option value="normal">Normal</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
