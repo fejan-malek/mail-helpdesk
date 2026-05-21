@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import '@testing-library/jest-dom';
 import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { Dashboard } from './Dashboard';
 import { useConversations } from '../hooks/useConversations';
@@ -28,10 +29,10 @@ describe('Dashboard component', () => {
     });
     
     // Mock fetch for /api/me
-    global.fetch = vi.fn().mockResolvedValue({
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
       json: () => Promise.resolve({ username: 'test-mod' }),
-    } as any);
+    } as any));
   });
 
   it('should render the dashboard with conversations', async () => {

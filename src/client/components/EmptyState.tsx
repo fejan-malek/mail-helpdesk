@@ -1,7 +1,7 @@
 interface EmptyStateProps {
   title: string;
   description: string;
-  onClearFilters?: () => void;
+  onClearFilters?: (() => void) | undefined;
 }
 
 export const EmptyState = ({ title, description, onClearFilters }: EmptyStateProps) => {

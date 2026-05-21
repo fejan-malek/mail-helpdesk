@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { 
   ensureTicketMeta, 
-  getTicketMeta, 
   updateStatus, 
   computeSlaInfo 
 } from './ticket';
@@ -24,7 +23,7 @@ describe('ticket core helpers', () => {
 
   describe('ensureTicketMeta', () => {
     it('should create new meta if none exists', async () => {
-      vi.mocked(redis.get).mockResolvedValue(null);
+      vi.mocked(redis.get).mockResolvedValue(null as any);
       
       const convId = 't4_123';
       const meta = await ensureTicketMeta(convId);

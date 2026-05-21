@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/test",
+    "tsBuildInfoFile": "../dist/types/test/tsconfig.tsbuildinfo",
+    "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
+    "rootDir": ".."
+  },
+  "include": [
+    "../src/test/**/*",
+    "../src/**/*.test.ts",
+    "../src/**/*.test.tsx",
+    "../vitest.config.ts"
+  ],
+  "exclude": [],
+  "references": [
+    { "path": "./tsconfig.client.json" },
+    { "path": "./tsconfig.server.json" },
+    { "path": "./tsconfig.shared.json" }
+  ]
+}

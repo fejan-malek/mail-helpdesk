@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { showToast } from '@devvit/web/client';
 import { MessageList } from './MessageList';
 import { ReplyBox } from './ReplyBox';
 import { UserContextPanel } from './UserContextPanel';

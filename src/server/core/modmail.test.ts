@@ -37,9 +37,9 @@ describe('modmail core helpers', () => {
       const result = await getConversations();
       
       expect(result.conversations).toHaveLength(1);
-      expect(result.conversations[0].id).toBe('conv1');
-      expect(result.conversations[0].subject).toBe('Test Subject');
-      expect(result.conversations[0].participant).toBe('user1');
+      expect(result.conversations[0]?.id).toBe('conv1');
+      expect(result.conversations[0]?.subject).toBe('Test Subject');
+      expect(result.conversations[0]?.participant).toBe('user1');
     });
   });
 
@@ -65,8 +65,8 @@ describe('modmail core helpers', () => {
       
       expect(result.conversation.subject).toBe('Thread');
       expect(result.messages).toHaveLength(1);
-      expect(result.messages[0].body).toBe('Hello');
-      expect(result.messages[0].author).toBe('user2');
+      expect(result.messages[0]?.body).toBe('Hello');
+      expect(result.messages[0]?.author).toBe('user2');
     });
   });
 });
